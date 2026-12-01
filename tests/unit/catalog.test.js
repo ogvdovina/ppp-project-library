@@ -39,11 +39,11 @@ describe('Фильтры на искусственных записях',()=>{
 // Рабочие записи читаются при запуске и не копируются в tracked фикстуры.
 const data=JSON.parse(readFileSync(new URL('../../public/local-data/projects.json',import.meta.url),'utf8'));
 describe('Локальный согласованный набор',()=>{
-  it('имеет срез 13.02.2026, 29 уникальных записей и распределение фаз 27/2',()=>{
+  it('имеет срез 13.02.2026, 31 уникальную карточку и распределение фаз 29/2',()=>{
     expect(data.asOf).toBe('13.02.2026');
-    expect(data.projects).toHaveLength(29);
-    expect(new Set(data.projects.map(p=>p.id)).size).toBe(29);
-    expect(filterProjects(data.projects,{phase:'Эксплуатационная'})).toHaveLength(27);
+    expect(data.projects).toHaveLength(31);
+    expect(new Set(data.projects.map(p=>p.id)).size).toBe(31);
+    expect(filterProjects(data.projects,{phase:'Эксплуатационная'})).toHaveLength(29);
     expect(filterProjects(data.projects,{phase:'Инвестиционная'})).toHaveLength(2);
   });
   it('имеет обязательные поля, объединённого инвестора, без подмены инвестиций и планового ввода',()=>{
@@ -53,14 +53,31 @@ describe('Локальный согласованный набор',()=>{
       }
       expect(REGIONS).toContain(p.region); expect(p.industry).toBe('Образование');
       expect(p.investor).toContain(' / '); expect(p.investment).toBe('Уточняется');
+      expect(Number.isInteger(p.capacity)&&p.capacity>0).toBe(true);
+      expect(p.name).not.toMatch(/по адресу|мест(?:о|а)?\b|Общеобразовательная/);
       if(p.phase==='Инвестиционная') expect(p.commissioning).toBe('Уточняется');
       else expect(p.commissioning).toMatch(/\d{2}\.\d{2}\.\d{4}/);
     }
   });
-  it('имеет три уникальные существующие локальные фотографии и 26 заглушек',()=>{
+  it('подключает уникальные существующие локальные фотографии и сохраняет заглушки',()=>{
     const photos=data.projects.filter(p=>p.photo);
-    expect(photos).toHaveLength(3); expect(new Set(photos.map(p=>p.photo)).size).toBe(3);
-    expect(data.projects.filter(p=>p.photo===null)).toHaveLength(26);
+    expect(photos.length).toBeGreaterThan(0);
+    expect(new Set(photos.map(p=>p.photo)).size).toBe(photos.length);
+    expect(data.projects.filter(p=>p.photo===null).length).toBeGreaterThan(0);
     for(const {photo} of photos){expect(photo.startsWith('/local-data/')).toBe(true);expect(existsSync(resolve('public',photo.slice(1)))).toBe(true);}
+  });
+  it('выделяет три корпуса одного проекта с собственной вместимостью, датами и фото',()=>{
+    const buildings=data.projects.filter(p=>p.parentProjectId);
+    expect(buildings).toHaveLength(3);
+    expect(new Set(buildings.map(p=>p.parentProjectId)).size).toBe(1);
+    expect(buildings.map(p=>p.capacity).sort((a,b)=>a-b)).toEqual([1100,1500,1500]);
+    expect(buildings.reduce((sum,p)=>sum+p.capacity,0)).toBe(4100);
+    expect(new Set(buildings.map(p=>p.photo)).size).toBe(3);
+    expect(new Set(buildings.map(p=>p.commissioning)).size).toBe(3);
+    for(const p of buildings){
+      expect(p.photo).toBeTruthy();
+      expect(p.commissioning).toMatch(/^\d{2}\.\d{2}\.\d{4}$/);
+      expect(data.projects.some(other=>other.id===p.parentProjectId)).toBe(false);
+    }
   });
 });

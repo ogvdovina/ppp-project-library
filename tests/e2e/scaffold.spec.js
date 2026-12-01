@@ -8,8 +8,8 @@ test.afterEach(async({page})=>expect(page.__errors).toEqual([]));
 test('Каталог, совместный отбор, пустая выборка и сброс',async({page})=>{
   await page.goto('/');
   await expect(page).toHaveTitle('Библиотека проектов ГЧП');
-  await expect(cards(page)).toHaveCount(29);
-  await expect(page.getByRole('status')).toHaveText('Найдено проектов: 29');
+  await expect(cards(page)).toHaveCount(projects.length);
+  await expect(page.getByRole('status')).toHaveText(`Найдено проектов: ${projects.length}`);
   await expect(page.getByText('Данные по состоянию на 13.02.2026')).toBeVisible();
   await expect(page.getByLabel('Регион').locator('option')).toHaveCount(10);
   const sample=projects.find(p=>p.phase==='Эксплуатационная');
@@ -26,7 +26,7 @@ test('Каталог, совместный отбор, пустая выборк
   await expect(cards(page)).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Проекты не найдены'})).toBeVisible();
   await page.locator('.empty').getByRole('button',{name:'Сбросить фильтры'}).click();
-  await expect(cards(page)).toHaveCount(29);
+  await expect(cards(page)).toHaveCount(projects.length);
   for(const label of ['Регион','Отрасль','Фаза реализации'])await expect(page.getByLabel(label)).toHaveValue('');
 });
 test('Фото, согласованные поля, возврат с фильтрами и reload прямой ссылки',async({page})=>{
@@ -64,7 +64,7 @@ test('Инвестиционная фаза, неизвестные адреса
 });
 for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
   test(`Экран ${viewport.width}: клавиатура и снимки QA`,async({page})=>{
-    await page.setViewportSize(viewport);await page.goto('/');await expect(cards(page)).toHaveCount(29);
+    await page.setViewportSize(viewport);await page.goto('/');await expect(cards(page)).toHaveCount(projects.length);
     await page.keyboard.press('Tab');await expect(page.locator('header .brand')).toBeFocused();
     for(const label of ['Регион','Отрасль','Фаза реализации']){await page.keyboard.press('Tab');await expect(page.getByLabel(label)).toBeFocused();}
     await page.keyboard.press('Tab');await expect(page.getByRole('button',{name:'Сбросить фильтры'})).toBeFocused();
@@ -73,11 +73,11 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
     await expect(cards(page).first().getByRole('link')).toBeFocused();await page.keyboard.press('Enter');
     await expect(page.locator('main h1')).toHaveText(projects[0].name);await expect(page.locator('main h1')).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    mkdirSync('reports/001-project-catalog/01/screenshots',{recursive:true});
-    await page.screenshot({path:`reports/001-project-catalog/01/screenshots/detail-${viewport.width}.png`,fullPage:true});
+    mkdirSync('reports/004-unified-cards/screenshots',{recursive:true});
+    await page.screenshot({path:`reports/004-unified-cards/screenshots/detail-${viewport.width}.png`,fullPage:true});
     await page.getByRole('link',{name:'← К каталогу'}).click();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    await page.screenshot({path:`reports/001-project-catalog/01/screenshots/catalog-${viewport.width}.png`,fullPage:true});
+    await page.screenshot({path:`reports/004-unified-cards/screenshots/catalog-${viewport.width}.png`,fullPage:true});
   });
 }
 test('Отсутствующий локальный набор объясняется пользователю',async({page})=>{
