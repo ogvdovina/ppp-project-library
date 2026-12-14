@@ -1,5 +1,5 @@
 import './style.css';
-import { prepareMap, renderMap } from './map.js';
+import { prepareMap, renderMap, referenceImage } from './map.js';
 import { REGIONS, PHASES, emptyFilters, filterProjects, commissioningLabel } from './catalog.js';
 
 const app = document.querySelector('#app');
@@ -30,7 +30,7 @@ function renderCatalog() {
   const selected = filterProjects(projects, filters);
   app.innerHTML = `${header()}<main class="catalog-page">
     <section class="intro" aria-label="Проекты ГЧП на территории Волго-Вятского банка">
-      <div class="hero-copy"><h1 tabindex="-1"><span>Инфраструктура ГЧП</span> <span>в партнёрстве со Сбером</span></h1></div>
+      <svg class="hero-backdrop" viewBox="0 0 1500 397" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="hero-glow" cx="100%" cy="0%" r="100%"><stop stop-color="#d9f7d0"/><stop offset=".58" stop-color="#f3f9f8"/><stop offset="1" stop-color="#f1f8f9"/></radialGradient><linearGradient id="hero-arc" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d1f6b9"/><stop offset=".5" stop-color="#c4f4aa"/><stop offset="1" stop-color="#ddf8d5"/></linearGradient></defs><path d="M0 0H607C700 110 637 285 422 397H0Z" fill="url(#hero-glow)"/><path d="M607 0H630C723 135 642 302 532 397H422C637 285 700 110 607 0Z" fill="url(#hero-arc)"/></svg><div class="hero-copy"><h1 tabindex="-1"><span>Инфраструктура ГЧП</span> <span>в партнёрстве со Сбером</span></h1></div>
       ${regions.length ? renderMap(regions, filters.region, projects) : '<section class="map-panel" aria-label="Карта регионов"><p class="map-unavailable">Карта временно недоступна. Выберите регион в фильтре.</p></section>'}
     </section>
     <form id="catalog-filters" class="filters" aria-label="Фильтры проектов">
@@ -91,8 +91,15 @@ function route() {
 
 async function start() {
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}maps/regions.geojson`);
-    if (response.ok) regions = prepareMap(await response.json());
+    const response = await fetch(`${import.meta.env.BASE_URL}maps/reference-geometry.json`);
+    if (!response.ok) throw new Error('Reference geometry unavailable');
+    regions = prepareMap(await response.json());
+    await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = resolve;
+      image.onerror = reject;
+      image.src = referenceImage;
+    });
   } catch { regions = []; }
   try {
     const response = await fetch(`${import.meta.env.BASE_URL}local-data/projects.json`);
