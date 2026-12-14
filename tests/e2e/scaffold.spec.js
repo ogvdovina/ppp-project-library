@@ -11,30 +11,30 @@ test('Каталог, совместный отбор, пустая выборк
   await expect(cards(page)).toHaveCount(projects.length);
   await expect(page.getByRole('status')).toHaveText(`Найдено проектов: ${projects.length}`);
   await expect(page.getByText('Данные по состоянию на 13.02.2026')).toBeVisible();
-  await expect(page.getByLabel('Регион').locator('option')).toHaveCount(10);
+  await expect(page.getByLabel('Регион',{exact:true}).locator('option')).toHaveCount(10);
   const sample=projects.find(p=>p.phase==='Эксплуатационная');
-  await page.getByLabel('Регион').selectOption(sample.region);
-  await page.getByLabel('Отрасль').selectOption('Образование');
-  await page.getByLabel('Фаза реализации').selectOption('Эксплуатационная');
+  await page.getByLabel('Регион',{exact:true}).selectOption(sample.region);
+  await page.getByLabel('Отрасль',{exact:true}).selectOption('Образование');
+  await page.getByLabel('Фаза реализации',{exact:true}).selectOption('Эксплуатационная');
   const expected=projects.filter(p=>p.region===sample.region&&p.industry==='Образование'&&p.phase==='Эксплуатационная');
   await expect(cards(page)).toHaveCount(expected.length);
   await expect(cards(page).locator('h2')).toHaveText(expected.map(p=>p.name));
-  const options=await page.getByLabel('Регион').locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
+  const options=await page.getByLabel('Регион',{exact:true}).locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
   const absent=options.find(region=>region&&!projects.some(p=>p.region===region));
   expect(absent).toBeTruthy();
-  await page.getByLabel('Регион').selectOption(absent);
+  await page.getByLabel('Регион',{exact:true}).selectOption(absent);
   await expect(cards(page)).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Проекты не найдены'})).toBeVisible();
   await page.locator('.empty').getByRole('button',{name:'Сбросить фильтры'}).click();
   await expect(cards(page)).toHaveCount(projects.length);
-  for(const label of ['Регион','Отрасль','Фаза реализации'])await expect(page.getByLabel(label)).toHaveValue('');
+  for(const label of ['Регион','Отрасль','Фаза реализации'])await expect(page.getByLabel(label,{exact:true})).toHaveValue('');
 });
 test('Фото, согласованные поля, возврат с фильтрами и reload прямой ссылки',async({page})=>{
   const p=projects.find(p=>p.photo);
   await page.goto('/');
-  await page.getByLabel('Регион').selectOption(p.region);
-  await page.getByLabel('Отрасль').selectOption(p.industry);
-  await page.getByLabel('Фаза реализации').selectOption(p.phase);
+  await page.getByLabel('Регион',{exact:true}).selectOption(p.region);
+  await page.getByLabel('Отрасль',{exact:true}).selectOption(p.industry);
+  await page.getByLabel('Фаза реализации',{exact:true}).selectOption(p.phase);
   await cards(page).filter({has:page.getByRole('heading',{name:p.name,exact:true})}).getByRole('link').click();
   await expect(page).toHaveURL(new RegExp(`/#/project/${p.id}$`));
   await expect(page.getByRole('heading',{level:1})).toHaveText(p.name);
@@ -43,9 +43,9 @@ test('Фото, согласованные поля, возврат с филь�
   await expect(image).toHaveAttribute('src',p.photo);
   await expect.poll(()=>image.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
   await page.getByRole('link',{name:'← К каталогу'}).click();
-  await expect(page.getByLabel('Регион')).toHaveValue(p.region);
-  await expect(page.getByLabel('Отрасль')).toHaveValue(p.industry);
-  await expect(page.getByLabel('Фаза реализации')).toHaveValue(p.phase);
+  await expect(page.getByLabel('Регион',{exact:true})).toHaveValue(p.region);
+  await expect(page.getByLabel('Отрасль',{exact:true})).toHaveValue(p.industry);
+  await expect(page.getByLabel('Фаза реализации',{exact:true})).toHaveValue(p.phase);
   await page.goto(`/#/project/${p.id}`);await page.reload();
   await expect(page.getByRole('heading',{level:1})).toHaveText(p.name);
 });
@@ -62,22 +62,34 @@ test('Инвестиционная фаза, неизвестные адреса
     await expect(page.getByRole('link',{name:'← К каталогу'})).toBeVisible();
   }
 });
-for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
+for(const viewport of [{width:1536,height:1024},{width:390,height:844}]){
   test(`Экран ${viewport.width}: клавиатура и снимки QA`,async({page})=>{
     await page.setViewportSize(viewport);await page.goto('/');await expect(cards(page)).toHaveCount(projects.length);
     await page.keyboard.press('Tab');await expect(page.locator('header .brand')).toBeFocused();
-    for(const label of ['Регион','Отрасль','Фаза реализации']){await page.keyboard.press('Tab');await expect(page.getByLabel(label)).toBeFocused();}
+    const territories=page.locator('.map-region');
+    await expect(territories).toHaveCount(9);
+    for(let i=0;i<9;i++){await page.keyboard.press('Tab');await expect(territories.nth(i)).toBeFocused();}
+    for(const label of ['Регион','Отрасль','Фаза реализации']){await page.keyboard.press('Tab');await expect(page.getByLabel(label,{exact:true})).toBeFocused();}
     await page.keyboard.press('Tab');await expect(page.getByRole('button',{name:'Сбросить фильтры'})).toBeFocused();
-    await page.keyboard.press('Enter');await expect(page.getByLabel('Регион')).toBeFocused();
+    await page.keyboard.press('Enter');await expect(page.getByLabel('Регион',{exact:true})).toBeFocused();
     for(let i=0;i<4;i++)await page.keyboard.press('Tab');
     await expect(cards(page).first().getByRole('link')).toBeFocused();await page.keyboard.press('Enter');
     await expect(page.locator('main h1')).toHaveText(projects[0].name);await expect(page.locator('main h1')).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    mkdirSync('reports/004-unified-cards/screenshots',{recursive:true});
-    await page.screenshot({path:`reports/004-unified-cards/screenshots/detail-${viewport.width}.png`,fullPage:true});
+    const screenshotDir='reports/008-design-implementation/02/screenshots';
+    mkdirSync(screenshotDir,{recursive:true});
+    const detailImage=page.locator('img.detail-photo');
+    if(await detailImage.count())await expect.poll(()=>detailImage.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+    await page.screenshot({path:`${screenshotDir}/detail-${viewport.width}.png`,fullPage:true});
     await page.getByRole('link',{name:'← К каталогу'}).click();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    await page.screenshot({path:`reports/004-unified-cards/screenshots/catalog-${viewport.width}.png`,fullPage:true});
+    for(const image of await cards(page).locator('img').all()){
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(()=>image.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+    }
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.screenshot({path:`${screenshotDir}/catalog-${viewport.width}.png`,fullPage:true});
+    await page.screenshot({path:`${screenshotDir}/catalog-top-${viewport.width}.png`});
   });
 }
 test('Отсутствующий локальный набор объясняется пользователю',async({page})=>{

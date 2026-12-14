@@ -1,0 +1,11 @@
+ M AGENTS.md
+ M GOAL.md
+ M README.md
+ M STATUS.md
+?? WORKFLOW.md
+?? design/
+?? plans/002-approved-design-d4-12.md
+?? plans/003-implement-design-d4-12.md
+?? reports/006-workflow/
+?? reports/007-design-approval/
+?? reports/008-design-implementation/
