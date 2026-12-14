@@ -9,10 +9,12 @@ const data=JSON.parse(read('../../public/maps/reference-geometry.json'));
 const approvedHash='562585edea336b7ff87af9a36bb2720941b40ebedfd0de1ab4b674c5f75db158';
 
 describe('Карта утверждённого Д4.12',()=>{
-  it('сохраняет неизменным оригинал общего референса и его публичную копию',()=>{
+  it('сохраняет неизменными оригинал референса, публичную копию и геометрию',()=>{
     for(const path of ['../../design/d4-12/site-mockup.png','../../public/maps/approved-reference.png']){
       expect(createHash('sha256').update(read(path)).digest('hex')).toBe(approvedHash);
     }
+    expect(createHash('sha256').update(read('../../public/maps/reference-geometry.json')).digest('hex'))
+      .toBe('f516bc3c0ad0d8236cd8535733f13643a4d807bc385c6b06e8ea96796b2e6018');
   });
   it('имеет девять канонических территорий и конечные контуры вместо прямоугольников',()=>{
     const map=prepareMap(data);

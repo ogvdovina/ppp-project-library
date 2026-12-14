@@ -1,0 +1,8 @@
+ M AGENTS.md
+ M GOAL.md
+ M README.md
+ M STATUS.md
+?? WORKFLOW.md
+?? plans/005-banner-and-region-feedback.md
+?? reports/006-workflow/
+?? reports/010-banner-feedback/

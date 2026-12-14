@@ -15,21 +15,22 @@ button{cursor:pointer}
 .bank-name{color:#252a39;font-size:23px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:10px}
 .bank-name .icon{width:25px;height:29px;color:#008c16}
 .catalog-page{max-width:1800px;padding:0 18px 26px;margin:auto;padding-left:18px;padding-right:18px}
-.intro{position:relative;isolation:isolate;display:flex;grid-template-columns:44% minmax(0,56%);align-items:center;min-height:397px;margin-bottom:25px;padding:0 52px;border-radius:22px;background:radial-gradient(ellipse at 9% 55%,#f8fbfc 0%,#f3f9f8 44%,transparent 73%),linear-gradient(110deg,#f3f9f9,#f2faf2 60%,#e9f6e9);overflow:hidden;height:397px}
+.intro{position:relative;isolation:isolate;display:grid;grid-template-columns:45.8% 47.333333%;align-items:center;min-height:430px;margin-bottom:25px;padding:0;border-radius:22px;background:radial-gradient(ellipse at 9% 55%,#f8fbfc 0%,#f3f9f8 44%,transparent 73%),linear-gradient(110deg,#f3f9f9,#f2faf2 60%,#e9f6e9);overflow:hidden;height:auto}
 .intro::before{content:none}
-.hero-copy{position:relative;min-width:0;padding:0;margin-top:-21px}
+.hero-copy{position:relative;min-width:0;padding:0 0 0 52px;margin-top:-21px}
 h1{font-size:clamp(32px,3.1vw,48px);line-height:1.19;letter-spacing:-.035em;font-weight:650;margin:0}
 .intro h1 span{display:block}
-.map-panel{min-width:0;position:absolute;padding-top:20px;align-self:stretch;display:block;align-items:center;justify-content:flex-end;left:45.8%;top:1px;width:47.333333%;height:auto;padding:0}
+.map-panel{min-width:0;position:relative;align-self:start;margin-top:1px;padding:0 0 22px;width:100%;height:auto}
 .map-heading{position:absolute;top:14px;left:0;z-index:1;margin:0;font-size:21px;font-weight:650;letter-spacing:-.035em;line-height:1.2}
 .region-map{display:block;width:100%;height:auto;overflow:visible}
 .map-region{cursor:pointer;outline:none}
 
 
-.region-highlight{fill:none;stroke:transparent;stroke-width:3;stroke-linejoin:round;pointer-events:none;transition:stroke .16s}
-
-.map-region:hover .region-highlight{stroke:#66933d}
-.map-region:focus-visible .region-highlight,.map-region.active .region-highlight{stroke:#008c38;stroke-width:3;filter:drop-shadow(0 0 2px #fff)}
+/* Reuse the illustration pixels inside each unchanged hit region: no second outline. */
+.region-highlight{opacity:0;pointer-events:none;transition:opacity .16s,filter .16s}
+.map-region:hover + .region-highlight{opacity:1;filter:brightness(1.12) saturate(1.25)}
+.map-region.active + .region-highlight{opacity:1;filter:brightness(.88) saturate(1.45)}
+.map-region:focus-visible + .region-highlight{opacity:1;filter:brightness(1.18) saturate(1.65) contrast(1.08)}
 
 .map-unavailable{max-width:430px;margin:auto;padding:40px;color:#496356;text-align:center}
 .filters{display:grid;grid-template-columns:1.06fr 1fr .98fr;gap:18px;margin:0;padding:11px 16px 15px;border:1px solid #e0ebe6;border-radius:18px;background:linear-gradient(115deg,#eef5f7,#eff5f5);height:92px}
@@ -98,11 +99,11 @@ h1:focus{outline:none}
 .region-hit{fill:transparent;stroke:none;pointer-events:all}
 .catalog-toolbar .snapshot,.reset{font-size:10px;line-height:1.3}
 @media(min-width:1650px){
-.intro{min-height:440px;height:440px}
+.intro{min-height:440px}
 .region-map{height:auto}
 .intro h1{font-size:52px}
 .project-photo,.photo-placeholder{height:235px}
-.map-panel{top:0}
+.map-panel{margin-top:0}
 }
 @media(max-width:1250px){
 .site-header{padding:12px 26px;padding-left:26px;padding-right:26px}
@@ -111,7 +112,8 @@ h1:focus{outline:none}
 .sber{font-size:32px}
 .brand-symbol{width:40px;height:40px}
 .bank-name{font-size:17px}
-.intro{padding-left:34px;padding-right:22px;grid-template-columns:44% minmax(0,56%);height:360px;min-height:360px}
+.intro{grid-template-columns:44% 54%;min-height:360px}
+.hero-copy{padding-left:34px}
 .intro h1{font-size:37px}
 .map-heading{font-size:17px;top:-10px}
 .filter-control{padding-left:14px;gap:13px}
@@ -122,7 +124,7 @@ h1:focus{outline:none}
 .project-grid{gap:18px}
 .card-action{right:15px;width:32px;height:32px}
 .card-capacity{font-size:19px}
-.map-panel{left:44%;width:54%;top:25px}
+.map-panel{margin-top:25px}
 .filters{height:88px}
 .filter-label{font-size:13px}
 }
@@ -132,7 +134,8 @@ h1:focus{outline:none}
 .brand{gap:14px}
 .sber{font-size:29px}
 .brand-symbol{width:36px;height:36px}
-.intro{min-height:320px;padding-left:28px;padding-right:14px;grid-template-columns:42% minmax(0,58%);height:320px}
+.intro{min-height:320px;grid-template-columns:43% 56%}
+.hero-copy{padding-left:28px}
 .intro h1{font-size:30px;max-width:330px}
 .intro h1 span{display:block}
 .region-map{height:315px}
@@ -145,7 +148,7 @@ h1:focus{outline:none}
 .filter-label{font-size:11px}
 .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .project-photo,.photo-placeholder{height:215px}
-.map-panel{left:43%;width:56%;top:40px}
+.map-panel{margin-top:40px}
 }
 @media(max-width:650px){
 .site-header{min-height:95px;flex-wrap:wrap;padding:14px 18px 12px;gap:10px}
@@ -156,12 +159,12 @@ h1:focus{outline:none}
 .bank-name{margin-left:0;font-size:12px}
 .bank-name .icon{width:15px;height:18px}
 .catalog-page{padding:0 12px 20px;padding-left:12px;padding-right:12px}
-.intro{grid-template-columns:1fr;gap:8px;min-height:0;padding:26px 16px 14px;margin-bottom:18px;border-radius:18px;display:block;height:auto}
+.intro{grid-template-columns:1fr;gap:8px;min-height:0;padding:26px 16px 22px;margin-bottom:18px;border-radius:18px;display:block;height:auto}
 
 .hero-copy{padding:0 5px 20px;margin-top:0}
 .intro h1{font-size:29px;line-height:1.21;letter-spacing:-.035em;max-width:470px}
 .intro h1 span{display:block}
-.map-panel{padding-top:27px;display:block;position:relative;left:auto;top:auto;width:100%;height:auto}
+.map-panel{margin-top:0;padding:27px 0 0;display:block;width:100%;height:auto}
 .map-heading{font-size:13px;top:0;left:5px}
 .region-map{width:100%;height:auto}
 

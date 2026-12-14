@@ -76,7 +76,7 @@ for(const viewport of [{width:1536,height:1024},{width:390,height:844}]){
     await expect(cards(page).first().getByRole('link')).toBeFocused();await page.keyboard.press('Enter');
     await expect(page.locator('main h1')).toHaveText(projects[0].name);await expect(page.locator('main h1')).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    const screenshotDir='reports/009-reference-correction/01/screenshots';
+    const screenshotDir='reports/010-banner-feedback/01/screenshots';
     mkdirSync(screenshotDir,{recursive:true});
     const detailImage=page.locator('img.detail-photo');
     if(await detailImage.count())await expect.poll(()=>detailImage.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
